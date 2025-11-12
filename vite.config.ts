@@ -17,6 +17,11 @@ export default defineConfig({
         target: 'http://158.160.151.223:8888',
         changeOrigin: true,
       },
+      '/signaling-api': {
+        target: 'http://158.160.151.223:8080',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/signaling-api/, '/api'),
+      },
     },
   },
 })
