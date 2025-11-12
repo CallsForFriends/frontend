@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['itmo-calls.onrender.com']
+    allowedHosts: ['itmo-calls.onrender.com',],
     port: 3000,
     proxy: {
       '/api': {
