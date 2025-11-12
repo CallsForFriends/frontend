@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/store/authStore';
-import { usersApi } from '@/api/users';
-import type { UserInfo } from '@/types/api';
-import { UserCard } from '@/components/UserCard/UserCard';
-import { SearchBar } from '@/components/SearchBar/SearchBar';
-import { useCall } from '@/hooks/useCall';
-import { useOnlineUsers } from '@/hooks/useOnlineUsers';
-import { IncomingCall } from '@/components/VideoCall/IncomingCall';
-import { performLogout } from '@/utils/auth';
+import {useEffect, useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useAuthStore} from '@/store/authStore';
+import {usersApi} from '@/api/users';
+import type {UserInfo} from '@/types/api';
+import {UserCard} from '@/components/UserCard/UserCard';
+import {SearchBar} from '@/components/SearchBar/SearchBar';
+import {useCall} from '@/hooks/useCall';
+import {useOnlineUsers} from '@/hooks/useOnlineUsers';
+import {IncomingCall} from '@/components/VideoCall/IncomingCall';
+import {performLogout} from '@/utils/auth';
 import './HomePage.css';
 
 export const HomePage = () => {
@@ -112,10 +112,14 @@ export const HomePage = () => {
     }
   };
 
-  const handleCall = (userId: number) => {
+  const handleCall = async (userId: number) => {
     const user = [...favourites, ...groupMembers, ...searchResults].find(u => u.userId === userId);
-    initiateCall(userId, user?.fullName);
-    navigate('/call');
+    const success = await initiateCall(userId, user?.fullName);
+    
+    // Only navigate if call was successfully initiated
+    if (success) {
+      navigate('/call');
+    }
   };
 
   const handleToggleFavourite = async (userId: number) => {

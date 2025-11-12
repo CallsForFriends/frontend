@@ -1,8 +1,8 @@
-import { useEffect, useCallback } from 'react';
-import { useCallStore } from '@/store/callStore';
-import { useAuthStore } from '@/store/authStore';
-import { signalingService } from '@/services/SignalingService';
-import { webrtcService } from '@/services/WebRTCService';
+import {useCallback, useEffect} from 'react';
+import {useCallStore} from '@/store/callStore';
+import {useAuthStore} from '@/store/authStore';
+import {signalingService} from '@/services/SignalingService';
+import {webrtcService} from '@/services/WebRTCService';
 
 export const useCall = () => {
   const callState = useCallStore();
@@ -73,9 +73,10 @@ export const useCall = () => {
       signalingService.off('WEBRTC_ANSWER', handleWebRTCAnswer);
       signalingService.off('WEBRTC_CANDIDATE', handleWebRTCCandidate);
     };
-  }, [token, callState]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
-  const initiateCall = useCallback(async (userId: number, userName?: string) => {
+  const initiateCall = useCallback(async (userId: number, userName?: string): Promise<boolean> => {
     try {
       await webrtcService.setupLocalMedia();
 
@@ -89,10 +90,12 @@ export const useCall = () => {
       });
 
       console.log(`📹 Initiated call to user ${userId}`);
+      return true;
     } catch (error: any) {
       console.error('Failed to initiate call:', error);
       alert(`Failed to start call: ${error.message}`);
       callState.endCall();
+      return false;
     }
   }, [callState]);
 
