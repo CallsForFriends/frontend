@@ -1,30 +1,22 @@
 import { signalingService } from './SignalingService';
 
-const ICE_SERVERS = [
-  {
-    urls: "stun:stun.relay.metered.ca:80",
-  },
-  {
-    urls: "turn:global.relay.metered.ca:80",
-    username: "dc3b621133da57ab1e5cb295",
-    credential: "Vn3p9XZif7dm5n6k",
-  },
-  {
-    urls: "turn:global.relay.metered.ca:80?transport=tcp",
-    username: "dc3b621133da57ab1e5cb295",
-    credential: "Vn3p9XZif7dm5n6k",
-  },
-  {
-    urls: "turn:global.relay.metered.ca:443",
-    username: "dc3b621133da57ab1e5cb295",
-    credential: "Vn3p9XZif7dm5n6k",
-  },
-  {
-    urls: "turns:global.relay.metered.ca:443?transport=tcp",
-    username: "dc3b621133da57ab1e5cb295",
-    credential: "Vn3p9XZif7dm5n6k",
-  },
-];
+const getIceServers = (): RTCIceServer[] => {
+  try {
+    const iceServersEnv = import.meta.env.VITE_ICE_SERVERS;
+    if (iceServersEnv) {
+      return JSON.parse(iceServersEnv);
+    }
+  } catch (error) {
+    console.warn('Failed to parse VITE_ICE_SERVERS, using defaults:', error);
+  }
+
+  return [
+    { urls: ['stun:stun.cloudflare.com:3478'] },
+    { urls: ['stun:stun.l.google.com:19302'] },
+  ];
+};
+
+const ICE_SERVERS = getIceServers();
 
 export class WebRTCService {
   private peerConnection: RTCPeerConnection | null = null;
