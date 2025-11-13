@@ -1,9 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useAuthStore } from './store/authStore';
-import { LoginPage } from './pages/LoginPage/LoginPage';
-import { HomePage } from './pages/HomePage/HomePage';
-import { CallPage } from './pages/CallPage/CallPage';
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {useAuthStore} from './store/authStore';
+import {useAuthRestore} from './hooks/useAuthRestore';
+import {LoginPage} from './pages/LoginPage/LoginPage';
+import {HomePage} from './pages/HomePage/HomePage';
+import {CallPage} from './pages/CallPage/CallPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -18,6 +19,9 @@ const queryClient = new QueryClient({
 // Protected route wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuthStore();
+  
+  // Восстанавливаем сессию при монтировании защищенного роута
+  useAuthRestore();
   
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
