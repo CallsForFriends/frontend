@@ -15,11 +15,11 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://158.160.151.223:8888',
+        target: 'https://itmo-calls.ru',
         changeOrigin: true,
       },
       '/signaling-api': {
-        target: 'http://158.160.151.223:8080',
+        target: 'https://itmo-calls.ru',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/signaling-api/, '/api'),
       },
