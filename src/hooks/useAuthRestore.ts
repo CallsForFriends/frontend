@@ -16,15 +16,28 @@ export const useAuthRestore = () => {
   const hasRestored = useRef(false);
 
   useEffect(() => {
+    // Защита от многократных вызовов
     if (!token) {
+      console.log('⏭️ Пропускаем восстановление: нет токена');
       return;
     }
 
+    // Если уже подключены и есть пользователь - всё ОК
     if (currentUser && signalingService.isConnected()) {
+      console.log('⏭️ Пропускаем восстановление: уже подключены');
+      hasRestored.current = true;
       return;
     }
 
+    // Если уже восстанавливаем или восстановили - не запускаем повторно
     if (isRestoring.current || hasRestored.current) {
+      console.log('⏭️ Пропускаем восстановление: уже в процессе или завершено');
+      return;
+    }
+
+    // Если идет процесс подключения к WebSocket - ждем его завершения
+    if (signalingService.getIsConnecting()) {
+      console.log('⏭️ Пропускаем восстановление: WebSocket подключается');
       return;
     }
 
@@ -34,6 +47,7 @@ export const useAuthRestore = () => {
       try {
         console.log('🔄 Восстанавливаем сессию...');
 
+        // 1. Загружаем информацию о пользователе (если её нет)
         if (!currentUser) {
           console.log('📥 Загружаем информацию о текущем пользователе...');
           const { user } = await usersApi.getCurrentUser();
@@ -42,6 +56,8 @@ export const useAuthRestore = () => {
           console.log('✅ Информация о пользователе загружена:', mappedUser);
         }
 
+        // 2. Подключаемся к signaling серверу (если не подключены)
+        // SignalingService.connect() теперь сам защищен от повторных вызовов
         if (!signalingService.isConnected()) {
           console.log('🔌 Подключаемся к signaling серверу...');
           await signalingService.connect(token);
@@ -53,6 +69,7 @@ export const useAuthRestore = () => {
       } catch (error: any) {
         console.error('❌ Ошибка восстановления сессии:', error);
         
+        // Если получили 401 или 403 - токен невалидный, разлогиниваем
         if (error.response?.status === 401 || error.response?.status === 403) {
           console.log('🚪 Токен невалиден, выполняем выход...');
           clearAuth();
