@@ -11,7 +11,7 @@ export class SignalingService {
   private maxReconnectAttempts = 5;
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(url: string = 'ws://158.160.151.223:8080/signalling') {
+  constructor(url: string = 'wss://itmo-calls.ru/signalling') {
     this.url = url;
   }
 
