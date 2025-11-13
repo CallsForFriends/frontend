@@ -29,11 +29,19 @@ export const HomePage = () => {
   const [currentOffset, setCurrentOffset] = useState(0);
   const RESULTS_PER_PAGE = 20;
 
-  // Load favourites and group on mount
+  // Load favourites when user is available
   useEffect(() => {
-    loadFavourites();
-    loadGroupMembers();
-  }, [currentUser?.group]);
+    if (currentUser) {
+      loadFavourites();
+    }
+  }, [currentUser?.userId]);
+
+  // Load group members when user and group are available
+  useEffect(() => {
+    if (currentUser?.group) {
+      loadGroupMembers();
+    }
+  }, [currentUser?.userId, currentUser?.group]);
 
   const loadFavourites = async () => {
     try {
@@ -48,13 +56,18 @@ export const HomePage = () => {
   };
 
   const loadGroupMembers = async () => {
-    if (!currentUser?.group) return;
+    if (!currentUser?.group) {
+      console.log('⏭️ Пропускаем загрузку группы: пользователь или группа не определены');
+      return;
+    }
 
     setGroupLoading(true);
     try {
+      console.log(`📥 Загружаем членов группы: ${currentUser.group}`);
       const response = await usersApi.searchUsers(currentUser.group, 100, 0);
       const members = response.content.filter(u => u.userId !== currentUser.userId);
       setGroupMembers(members);
+      console.log(`✅ Загружено ${members.length} членов группы`);
     } catch (err: any) {
       console.error('Failed to load group members:', err);
       // 401/403 handled by interceptor
